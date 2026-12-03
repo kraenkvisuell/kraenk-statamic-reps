@@ -39,6 +39,7 @@ class ServiceProvider extends AddonServiceProvider
         Commands\Warm::class,
         Commands\RefreshUris::class,
         Commands\Resync::class,
+        Commands\FixEntryLinks::class,
     ];
 
     protected $tags = [

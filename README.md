@@ -156,6 +156,13 @@ Then: `php artisan vendor:publish --tag=kraenk-statamic-reps-config`, set the si
   `legacy.robots => false` imports everything as indexed and followed, for old themes that wrote
   `index, follow` whatever the robots checkboxes said (the new site respects them).
   A second run reports nothing to do. Options `--only=`, `--no-media`, `--keep-deleted`, `--dry-run`.
+  Links in content that are an entry's URL (this site's or `legacy.url`'s, compared without case and
+  accents, as the old texts use the old mixed-case slugs) become entry links (`Support\EntryLinks`);
+  on a first import into an empty database, links to entries imported later convert on the next run.
+- **`reps:fix-entry-links`** does the same for rich text that is already there: every Bard link that
+  is a plain URL of an entry becomes `statamic://entry::<id>` (keeping `?query` / `#fragment`), and
+  mixed-case or accented URLs that aren't an entry are listed. Run it once after updating to this
+  version. Options `--collection=`, `--dry-run`. Repeatable.
 - **Media.** An asset's path is the old media folder + file name, so it never changes between runs.
   The local `assets` disk (`public/assets`) mirrors the old originals the content uses (rsync with
   `--files-from` from the server, an S3 disk or a public URL); with the container on Bunny only new

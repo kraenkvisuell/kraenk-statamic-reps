@@ -5,6 +5,7 @@ namespace Kraenkvisuell\StatamicReps\Import;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use Kraenkvisuell\StatamicReps\Reps;
+use Kraenkvisuell\StatamicReps\Support\EntryLinks;
 use Statamic\Fields\Field;
 use Statamic\Fieldtypes\Bard;
 use Statamic\Fieldtypes\Bard\Augmentor;
@@ -60,7 +61,12 @@ class Content
     {
         $link = $this->link($url);
 
-        return Str::startsWith((string) $link, 'entry::') ? 'statamic://'.$link : htmlspecialchars($link ?? $url);
+        if (Str::startsWith((string) $link, 'entry::')) {
+            return 'statamic://'.$link;
+        }
+
+        // an entry's URL with a ?query or #fragment (link fields can't keep those)
+        return app(EntryLinks::class)->link($this->relativeToOldSite($url)) ?? htmlspecialchars($link ?? $url);
     }
 
     /**
@@ -110,7 +116,9 @@ class Content
             return null;
         }
 
-        return $this->urls['/'.trim($path, '/')] ?? null;
+        // old page URLs, then entries that exist with that URL (any case or accents, the old texts
+        // link to the old mixed-case slugs)
+        return $this->urls['/'.trim($path, '/')] ?? app(EntryLinks::class)->entryId($this->relativeToOldSite($url));
     }
 
     /**
