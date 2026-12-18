@@ -252,7 +252,9 @@ Then: `php artisan vendor:publish --tag=kraenk-statamic-reps-config`, set the si
 - **Re-caching the site:** `reps:warm [--queue] [--insecure] [--dry-run]` clears the static cache
   and warms the pages in the order visitors reach them: the home page(s), every internal link in
   the home page's `<nav>` elements (the menu, whatever builds it), the home page's other internal
-  links (news, teasers), the published artists, categories and special projects, then every
+  links (news, teasers), the Live pages (`collections.live`: start page, formats, occasions,
+  locations, the live pages of artists with live formats or Live content; paths of the pages that
+  aren't entries in the config's `live`), the published artists, categories and special projects, then every
   published project of every published artist (artists by name, projects in the artist's order).
   A URL is warmed once, in the first tier that lists it, so a tier whose pages are all in the menu
   shows 0 URLs. Every language (simple translations) or site. Everything else is cached on its
