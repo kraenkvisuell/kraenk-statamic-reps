@@ -8,6 +8,8 @@ use Kraenkvisuell\StatamicReps\Entries\EloquentEntryRepository;
 use Kraenkvisuell\StatamicReps\Support\GlobalBlueprints;
 use Statamic\Contracts\Entries\EntryRepository as EntryRepositoryContract;
 use Statamic\Eloquent\Entries\EntryRepository as EloquentDriverEntryRepository;
+use Statamic\Events\EntryDeleted;
+use Statamic\Events\EntrySaved;
 use Statamic\Events\EntrySaving;
 use Statamic\Events\GlobalVariablesBlueprintFound;
 use Statamic\Events\GlobalVariablesSaved;
@@ -21,6 +23,7 @@ use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Entry;
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Statamic;
+use Stillat\Relationships\Support\Facades\Relate;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -108,6 +111,7 @@ class ServiceProvider extends AddonServiceProvider
         $this->registerBlueprints();
 
         $this->registerComputedValues();
+        $this->registerLiveRelations();
 
         // warm jobs whose unique lock expires (see StaticCaching\WarmJob)
         if (! config('statamic.static_caching.warm_job')) {
@@ -210,6 +214,22 @@ class ServiceProvider extends AddonServiceProvider
 
         Collection::computed('categories', 'route_segment', fn ($entry) => Reps::config('category_route_segments.'.$entry->root()->slug())
             ?? Reps::config('category_route_segment', 'category'));
+    }
+
+    /**
+     * Live (collections.live): both sides of an artist's live location stay in sync
+     * (stillat/relationships), whichever side an editor sets. Formats are rows of the artist's grid
+     * (with an image each); the formats' artist lists follow them (Live\LiveFormats).
+     */
+    protected function registerLiveRelations(): void
+    {
+        if (! Reps::config('collections.live')) {
+            return;
+        }
+
+        Event::listen(EntrySaved::class, [Live\LiveFormats::class, 'handleSaved']);
+        Event::listen(EntryDeleted::class, [Live\LiveFormats::class, 'handleDeleted']);
+        Relate::oneToMany('artists.live_location', 'live_locations.artists');
     }
 
     protected function registerBlueprints(): void

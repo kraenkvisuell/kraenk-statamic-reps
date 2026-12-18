@@ -104,6 +104,21 @@ entry instead of a site per language (`Translations\SimpleTranslations`):
   localizations; `legacy.locales` maps the legacy locales to language codes
   (`['de' => 'default', 'en' => 'en']`), `seo.locales` the og:locale per language.
 
+## Live (krw)
+
+`collections.live`: the collections `live_formats`, `live_occasions` and `live_locations` (title,
+abstract or intro, overview image, content blocks, SEO; formats and locations list their artists; a format can show its artists on
+its page, `show_artists`), a "Live" tab on artists (overview image, location, formats,
+content blocks `live_main_content` without artist links) and in `site_settings` (headline, intro,
+inquiry button and mail template, newsletter button), and a "Link to artist" (`linked_artist`) on
+image blocks, galleries and gallery images, and content blocks on locations. An artist's formats
+are a grid (`live_formats`: `format` + `image`, their overview image for that format); each format's
+`artists` list is read-only and follows the grids (`Live\LiveFormats`, which also reads the rows:
+`ids()`, `image()`). Both sides of artist → location (`live_location`, many to one) stay in sync
+through `stillat/relationships`. Occasions aren't linked to artists.
+`layouts` gives collections a layout of their own (`['live_formats' => 'live/layout']`). The
+templates are the site's.
+
 ## Install in a site
 
 `composer require kraenkvisuell/kraenk-statamic-reps:^0.1` (from Packagist). For working
@@ -125,11 +140,13 @@ Then: `php artisan vendor:publish --tag=kraenk-statamic-reps-config`, set the si
 
 - **Content model.** Collections `pages`, `artists`, `slideshows` (works as replicator rows),
   `categories`, `disciplines`, optional `news`, `productions`, `special_categories` +
-  `special_projects`, `projects` + `skills`, `clients`; orderable (a tree) except those in
+  `special_projects`, `projects` + `skills`, `clients`, `live` (see "Live"); orderable (a tree) except those in
   `unordered_collections` (e.g. `['pages']`, left without a structure). Blueprints live in
   `resources/collection-blueprints/` and are registered as namespaces, so they are not copied into
   the sites; `Listeners\AdjustBlueprints` inlines the addon fieldsets (`reps::seo`, `reps::main_content`,
-  `reps::work_common` …), removes fields whose `reps_feature` is off and blocks not in `page_blocks`,
+  `reps::work_common` …), removes fields whose `reps_feature` is off (or whose `reps_collection`,
+  an optional collection key, is off; on an import, `reps_except: [handle]` leaves those fields out of
+  the imported fieldset) and blocks not in `page_blocks`,
   applies the labels and appends the site's own `<blueprint>_extra` fieldset. A site can still
   override a blueprint in `resources/blueprints/vendor/collections/<handle>/`. Global blueprints
   (`site_settings`, `seo`) are fallbacks. Computed values for routes: `artist_slug` (slideshows),

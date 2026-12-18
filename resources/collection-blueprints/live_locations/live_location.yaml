@@ -1,0 +1,23 @@
+title: 'Live location'
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          - { handle: title, field: { type: text, display: Title, required: true, localizable: true } }
+          - { handle: headline, field: { type: text, display: Headline, instructions: 'Empty: the title.', localizable: true } }
+          - { handle: intro, field: { type: bard, display: Intro, buttons: [bold, italic, anchor], save_html: false, localizable: true } }
+          - { handle: overview_image, field: { type: assets, display: 'Overview image or video', container: main, max_files: 1 } }
+          - { handle: artists, field: { type: entries, display: Artists, instructions: 'Also set in the artist''s Live tab.', collections: [artists], mode: select, localizable: false } }
+          - { import: 'reps::main_content' }
+  seo:
+    display: SEO
+    sections:
+      - { fields: [ { import: 'reps::seo' } ] }
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          - { handle: slug, field: { type: slug, required: true, localizable: true, validate: 'max:200' } }

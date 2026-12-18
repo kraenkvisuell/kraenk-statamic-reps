@@ -22,7 +22,8 @@
         "kraenkvisuell/statamic-bunny-assets": "^0.2.3",
         "league/flysystem-aws-s3-v3": "^3.0",
         "statamic/cms": "^6.0",
-        "statamic/eloquent-driver": "^5.12"
+        "statamic/eloquent-driver": "^5.12",
+        "stillat/relationships": "^2.4"
     },
     "require-dev": {
         "orchestra/testbench": "^11.0",

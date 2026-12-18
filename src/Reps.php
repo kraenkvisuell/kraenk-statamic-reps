@@ -14,6 +14,7 @@ class Reps
         'special_categories' => ['special_categories', 'special_projects'],
         'projects' => ['projects', 'skills'],
         'clients' => ['clients'],
+        'live' => ['live_formats', 'live_occasions', 'live_locations'],
     ];
 
     public static function config(string $key, mixed $default = null): mixed

@@ -58,6 +58,7 @@ fields:
                 - { handle: caption, field: { type: text, display: Caption } }
                 - { handle: subcaption, field: { type: text, display: Subcaption } }
                 - { handle: credits, field: { type: text, display: Credits } }
+                - { handle: linked_artist, field: { type: entries, display: 'Link to artist', instructions: 'Shown as the caption, linked to the artist''s page.', collections: [artists], max_items: 1, mode: select, reps_collection: live } }
                 - { handle: link, field: { type: link, display: Link, width: 50 } }
                 - { handle: open_link_in_new_tab, field: { type: toggle, display: 'New tab', width: 50 } }
                 - { handle: width, field: { type: select, display: Width, options: { full: Full, '66%': 'Two thirds', half: Half, '50%': '50%', third: Third, quarter: Quarter, eighth: Eighth }, width: 50 } }
@@ -77,8 +78,10 @@ fields:
                     fields:
                       - { handle: image, field: { type: assets, display: Image, container: main, max_files: 1 } }
                       - { handle: caption, field: { type: text, display: Caption } }
+                      - { handle: linked_artist, field: { type: entries, display: 'Link to artist', instructions: 'Empty: the gallery''s artist.', collections: [artists], max_items: 1, mode: select, reps_collection: live } }
                       - { handle: link, field: { type: link, display: Link, width: 50 } }
                       - { handle: open_link_in_new_tab, field: { type: toggle, display: 'New tab', width: 50 } }
+                - { handle: linked_artist, field: { type: entries, display: 'Link to artist', instructions: 'Every image''s caption, unless the image links to an artist of its own.', collections: [artists], max_items: 1, mode: select, reps_collection: live } }
                 - { handle: max_columns, field: { type: integer, display: 'Max. columns', width: 33 } }
                 - { handle: ratio, field: { type: text, display: 'Ratio (w:h)', width: 33 } }
                 - { handle: download_file, field: { type: assets, display: Download, container: main, max_files: 1, width: 33 } }
