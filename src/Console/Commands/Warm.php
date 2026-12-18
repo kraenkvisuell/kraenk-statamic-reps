@@ -33,7 +33,8 @@ use Throwable;
  * Re-caches the site: clears the static cache, then warms the pages in the order visitors reach
  * them: the home page(s), every page linked in the menu (the home page's <nav> elements, so it
  * follows the menu whatever builds it), the other pages the home page links to (news, teasers),
- * the artists, the categories, the special projects, then every published project of every
+ * the Live pages (collections.live: start page, formats, occasions, locations, the artists' live
+ * pages; config `live`), the artists, the categories, the special projects, then every published project of every
  * published artist. Every language (simple translations' /de, /en, or every site). A URL is
  * warmed once, in the first tier that lists it. Everything else is cached on its first visit.
  *
@@ -43,7 +44,7 @@ use Throwable;
  * dropped first (see clearQueue()). Without --queue the pages are requested right away.
  */
 #[Signature('reps:warm {--queue : Queue the requests (Horizon renders them in this order)} {--insecure : Skip SSL verification} {--dry-run : Only list the pages, clear nothing}')]
-#[Description('Clear the static cache and warm the home page, the menu, the home page links, the artists, the categories, the special projects and the projects')]
+#[Description('Clear the static cache and warm the home page, the menu, the home page links, the Live pages, the artists, the categories, the special projects and the projects')]
 class Warm extends Command
 {
     public function handle(Cacher $cacher): int
@@ -66,6 +67,7 @@ class Warm extends Command
             'home' => $this->homePaths(),
             'menu' => fn () => $this->homeLinks('//nav//a[@href]'),
             'home page links' => fn () => $this->homeLinks('//a[@href]'),
+            'live' => fn () => $this->livePaths(),
             'artists' => fn () => $this->entryPaths('artists'),
             'categories' => fn () => $this->entryPaths('categories'),
             'special projects' => fn () => $this->entryPaths('special_projects'),
@@ -263,6 +265,33 @@ class Warm extends Command
     {
         return Entry::query()->where('collection', $collection)->where('published', true)->get()
             ->flatMap(fn ($entry) => $this->entryUrls($entry))
+            ->values();
+    }
+
+    /**
+     * The Live pages (collections.live): the start page, the formats, occasions and locations, and
+     * the live page of every artist with live formats or Live content. Their paths are the
+     * site's routes (config `live`), even where a domain of their own serves them: the static
+     * cache keeps them under these paths.
+     */
+    protected function livePaths(): Collection
+    {
+        if (! Reps::config('collections.live')) {
+            return collect();
+        }
+
+        $languages = SimpleTranslations::enabled() ? Languages::codes() : [null];
+        $prefix = fn ($code) => $code ? '/'.$code : '';
+
+        $artists = Entry::query()->where('collection', 'artists')->where('published', true)->get()
+            ->filter(fn ($artist) => filled($artist->get('live_formats')) || filled($artist->get('live_main_content')))
+            ->sortBy(fn ($artist) => Str::lower(Str::ascii((string) $artist->get('title'))));
+
+        return collect($languages)->map(fn ($code) => $prefix($code).Reps::config('live.home', '/live'))
+            ->merge(collect(['live_formats', 'live_occasions', 'live_locations'])->flatMap(fn ($collection) => $this->entryPaths($collection)))
+            ->merge($artists->flatMap(fn ($artist) => collect($languages)->map(
+                fn ($code) => $prefix($code).str_replace('{slug}', $artist->slug(), Reps::config('live.artist', '/live/artists/{slug}'))
+            )))
             ->values();
     }
 

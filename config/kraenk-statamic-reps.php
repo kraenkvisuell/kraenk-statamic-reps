@@ -143,6 +143,13 @@ return [
         'live_locations' => '/live/locations/{slug}',
     ],
 
+    // Live pages that aren't entries (routes in the site): the start page and an artist's live
+    // page, for reps:warm (collections.live)
+    'live' => [
+        'home' => '/live',
+        'artist' => '/live/artists/{slug}',
+    ],
+
     // Antlers layout per collection; the others use 'layout'. E.g. ['live_formats' => 'live/layout'].
     'layouts' => [],
 
