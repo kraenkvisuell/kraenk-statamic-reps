@@ -21,7 +21,7 @@ class Install extends Command
     protected $description = 'Write the collections, globals, navigations and asset container of the reps content model';
 
     // collections whose order editors set (Statamic structure); depth 1 unless listed
-    protected const ORDERED = ['pages' => 2, 'artists' => 1, 'categories' => 1, 'disciplines' => 1, 'news' => 1, 'productions' => 1, 'special_categories' => 1, 'projects' => 1, 'skills' => 1, 'clients' => 1];
+    protected const ORDERED = ['pages' => 2, 'artists' => 1, 'categories' => 1, 'disciplines' => 1, 'news' => 1, 'productions' => 1, 'special_categories' => 1, 'projects' => 1, 'skills' => 1, 'clients' => 1, 'live_formats' => 1, 'live_occasions' => 1, 'live_locations' => 1];
 
     protected int $changes = 0;
 
@@ -66,7 +66,7 @@ class Install extends Command
         $data = [
             'title' => Reps::config("labels.$handle", ucwords(str_replace('_', ' ', $handle))),
             'template' => "$handle/show",
-            'layout' => 'layout',
+            'layout' => Reps::config("layouts.$handle", 'layout'),
             'revisions' => false,
             'route' => $route,
             'sites' => $this->sites(),

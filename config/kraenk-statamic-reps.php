@@ -15,6 +15,9 @@ return [
         'special_categories' => false,  // special categories with their projects (krw)
         'projects' => false,            // concept projects + skills (krw "Konzept")
         'clients' => false,             // client logos (krw)
+        // Live: formats, occasions and locations of live artists, an artist's Live tab, artist links
+        // on content images (krw)
+        'live' => false,
     ],
 
     // collections that reps:install leaves without an order (no tree, the CP lists them as a list),
@@ -135,7 +138,13 @@ return [
         'special_projects' => '/special/{special_category_slug}/{slug}',
         'projects' => '/projects/{slug}',
         'clients' => null,
+        'live_formats' => '/live/formats/{slug}',
+        'live_occasions' => '/live/occasions/{slug}',
+        'live_locations' => '/live/locations/{slug}',
     ],
+
+    // Antlers layout per collection; the others use 'layout'. E.g. ['live_formats' => 'live/layout'].
+    'layouts' => [],
 
     // {route_segment} of category routes: per category slug, else the default
     'category_route_segments' => [],
@@ -176,6 +185,9 @@ return [
             'news' => ['og_image', 'image', 'overview_image'],
             'special_projects' => ['og_image', 'overview_image'],
             'projects' => ['og_image', 'overview_image'],
+            'live_formats' => ['og_image', 'overview_image'],
+            'live_occasions' => ['og_image', 'overview_image'],
+            'live_locations' => ['og_image', 'overview_image'],
         ],
         // fallback when nothing else is set
         'default_og_image' => null,

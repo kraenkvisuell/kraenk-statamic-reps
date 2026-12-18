@@ -63,6 +63,29 @@ tabs:
           - { handle: skill_header_image, field: { type: assets, display: 'Header image', container: main, max_files: 1, reps_feature: artist_skills, width: 50 } }
           - { handle: skill_image, field: { type: assets, display: Image, container: main, max_files: 1, reps_feature: artist_skills, width: 50 } }
           - { handle: skill_description, field: { type: replicator, display: 'Skill description', reps_feature: artist_skills, localizable: true, sets: { blocks: { display: Blocks, sets: { text: { display: Text, fields: [ { handle: headline, field: { type: text, display: Headline } }, { handle: text, field: { type: bard, display: Text, buttons: [h2, h3, h4, bold, italic, underline, anchor, unorderedlist, orderedlist, quote, horizontalrule, removeformat], save_html: false } } ] } } } } } }
+  live:
+    display: Live
+    sections:
+      -
+        fields:
+          - { handle: live_overview_image, field: { type: assets, display: 'Overview image or video', container: main, max_files: 1, reps_collection: live } }
+          - { handle: live_location, field: { type: entries, display: 'Live location', collections: [live_locations], max_items: 1, mode: select, localizable: false, reps_collection: live, width: 50 } }
+          # one row per format with the artist's image for it; the formats' artist lists follow (LiveFormats)
+          - handle: live_formats
+            field:
+              type: grid
+              display: 'Live formats'
+              instructions: 'One row per format, with the overview image for it (empty: the overview image above).'
+              mode: table
+              add_row: 'Add format'
+              reorderable: true
+              localizable: false
+              reps_collection: live
+              fields:
+                - { handle: format, field: { type: entries, display: Format, collections: [live_formats], max_items: 1, mode: select, validate: [required] } }
+                - { handle: image, field: { type: assets, display: 'Overview image or video', container: main, max_files: 1 } }
+          # the content blocks without the artist links (live_main_content)
+          - { import: 'reps::main_content', prefix: live_, reps_collection: live, reps_except: [linked_artist] }
   seo:
     display: SEO
     sections:

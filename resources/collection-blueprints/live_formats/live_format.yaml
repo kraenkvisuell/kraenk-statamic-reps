@@ -1,0 +1,24 @@
+title: 'Live format'
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          - { handle: title, field: { type: text, display: Title, required: true, localizable: true } }
+          - { handle: abstract, field: { type: textarea, display: Abstract, localizable: true } }
+          - { handle: overview_image, field: { type: assets, display: 'Overview image or video', container: main, max_files: 1 } }
+          - { handle: artists, field: { type: entries, display: Artists, instructions: 'Set in the artists'' Live tab (Live formats), with their image for this format.', collections: [artists], mode: select, localizable: false, visibility: read_only } }
+          - { handle: show_artists, field: { type: toggle, display: 'Show artists on the page', instructions: 'Their overview image, name and location, linked to their live page.', localizable: false } }
+          - { import: 'reps::main_content' }
+  seo:
+    display: SEO
+    sections:
+      - { fields: [ { import: 'reps::seo' } ] }
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          - { handle: slug, field: { type: slug, required: true, localizable: true, validate: 'max:200' } }
+          - { handle: legacy_id, field: { type: integer, display: 'Old special project id', read_only: true, visibility: read_only, localizable: false } }

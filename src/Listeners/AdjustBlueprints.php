@@ -190,10 +190,19 @@ class AdjustBlueprints
         $result = [];
 
         foreach ($fields as $item) {
+            if (! static::enabled($item['field'] ?? $item)) {
+                continue;
+            }
+
             if (isset($item['import']) && str_starts_with($item['import'], 'reps::')) {
                 $fieldset = Fieldset::find($item['import']);
                 $imported = static::fields($fieldset ? $fieldset->contents()['fields'] ?? [] : []);
                 $prefix = $item['prefix'] ?? '';
+
+                // `reps_except: [handle]`: those fields left out wherever they are in the fieldset (sets, grids)
+                if ($except = $item['reps_except'] ?? []) {
+                    $imported = static::without($imported, $except);
+                }
 
                 foreach ($imported as $field) {
                     if ($prefix && isset($field['handle'])) {
@@ -202,10 +211,6 @@ class AdjustBlueprints
                     $result[] = $field;
                 }
 
-                continue;
-            }
-
-            if (isset($item['field']) && ! static::enabled($item['field'])) {
                 continue;
             }
 
@@ -270,14 +275,39 @@ class AdjustBlueprints
         return $field;
     }
 
+    /** `reps_feature: <feature>` / `reps_collection: <optional collection>` must be on (Reps::OPTIONAL_COLLECTIONS keys). */
     protected static function enabled(array $field): bool
     {
-        return ! isset($field['reps_feature']) || Reps::feature($field['reps_feature']);
+        return (! isset($field['reps_feature']) || Reps::feature($field['reps_feature']))
+            && (! isset($field['reps_collection']) || Reps::config('collections.'.$field['reps_collection']));
+    }
+
+    /**
+     * @param  list<array>  $fields
+     * @param  list<string>  $handles
+     */
+    protected static function without(array $fields, array $handles): array
+    {
+        $fields = array_values(array_filter($fields, fn ($item) => ! in_array($item['handle'] ?? null, $handles, true)));
+
+        foreach ($fields as $i => $item) {
+            if (isset($item['field']['fields'])) {
+                $fields[$i]['field']['fields'] = static::without($item['field']['fields'], $handles);
+            }
+
+            foreach ($item['field']['sets'] ?? [] as $groupHandle => $group) {
+                foreach ($group['sets'] ?? [] as $setHandle => $set) {
+                    $fields[$i]['field']['sets'][$groupHandle]['sets'][$setHandle]['fields'] = static::without($set['fields'] ?? [], $handles);
+                }
+            }
+        }
+
+        return $fields;
     }
 
     protected static function field(string $handle, array $field): array
     {
-        unset($field['reps_feature']);
+        unset($field['reps_feature'], $field['reps_collection']);
 
         if (isset($field['fields'])) {
             $field['fields'] = static::fields($field['fields']);
